@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TVE Timeline</title>
+  
+  <link href="https://unpkg.com/vis-timeline@latest/styles/vis-timeline-graph2d.min.css" rel="stylesheet" type="text/css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/vis-timeline@latest/standalone/umd/vis-timeline-graph2d.min.js"></script>
+<!-- Global timeline settings (font, background, border) -->
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 20px;
+    }
+    #visualization {
+      width: 100%;
+      border: 1px solid #ddd;
+      background-color: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+  <h2>TVE Timeline v6</h2>
+  <div id="visualization"></div>
+
+  <script>
+    const container = document.getElementById('visualization');
+    const groups = new vis.DataSet([{id: "e", content: "Eras"},{id: "ea", content: "Admins"},{id: "gr", content: "Groups / Major Builds"},{id: "ud", content: "Events"}]);
+    const items = new vis.DataSet([
+  {
+    id: "A", content: "Golden Era", 
+    title: "March 3rd, 2020 - June 29th, 2020<br>A time of chaos, curiosity, exploration and freedom, where nothing has been tried before.<br>Players who joined during this era are considered OG.<br>Playercount averaged above 18 at peak time, with lag caused by unrestricted travelling being common.<br>This is the time when TVE had 0 restrictive plugins, until the crash dupe.",
+    start: "2020-03-06", end: "2020-06-29",
+    type: "background", className: "gold",
+  },
+  {
+    id: "Ax", content: "Golden Era", group: "e",
+    title: "March 3rd, 2020 - June 29th, 2020<br>A time of chaos, curiosity, exploration and freedom, where nothing has been tried before.<br>Players who joined during this era are considered OG.<br>Playercount averaged above 18 at peak time, with lag caused by unrestricted travelling being common.<br>This is the time when TVE had 0 restrictive plugins, until the crash dupe.",
+    start: "2020-03-06", end: "2020-06-28", className: "gold",
+  },
+  {
+    "id": 124,
+    "content": "1st Administration",
+    "start": "2020-03-06", "end": "2021-02-15",
+    "group": "ea", "className": "norm",
+    "title": "March 6th, 2020 - February 16th, 2021<br>TVE is launched by penguin4215, the owner of Purity Vanilla.<br>Many Purity players flock to the server due to promotion on there.",
+    "url": "https://true-vanilla.fandom.com/wiki/Penguin4215"
+  },
+  {
+    "id": 125,
+    "content": "Dragon Egg Taken",
+    "start": "2020-03-07",
+    "group": "ud",
+    "title": "March 7th, 2020<br>Prominent Purity players kill the dragon within a day of the server's creation. The egg is taken (and presumed to still be owned by) StarBaron.",
+    "type": "point"
+  },
+  {
+    "id": 126,
+    "content": "First Ocean Maker",
+    "start": "2020-03-14",
+    "group": "ud",
+    "className": "ocean ob",
+    "title": "March 14th, 2020<br>Sheep's first ever Ocean Maker is launched.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/JustAnotherSheep"
+  },
+  {
+    "id": 127,
+    "content": "Early North-South Spawn Ocean",
+    "start": "2020-03-17",
+    "end": "2020-04-05",
+    "group": "gr",
+    "className": "ocean",
+    "title": "March 17th, 2020 - April 5th, 2020<br>Sheep runs a 20 block wide ocean maker for around 10,000 blocks, flooding spawn for the first time.<br>Mostly drained during the spawn decimation, and completely by October.",
+    "url": "https://true-vanilla.fandom.com/wiki/JustAnotherSheep"
+  },
+  {
+    "id": 128,
+    "content": "Gulag Gang",
+    "start": "2020-04-05",
+    "end": "2020-07-03",
+    "group": "gr",
+    "className": "gulag",
+    "title": "April 5th, 2020 - July 3rd, 2020<br>The first and longest lasting major clan is established on TVE.<br>It had 12 players at its peak. The leader was GlinglinMerguez.",
+    "url": "https://true-vanilla.fandom.com/wiki/Gulag_Gang"
+  },
+  {
+    "id": 129,
+    "content": "Spawn Decimation I",
+    "start": "2020-04-07",
+    "group": "ud",
+    "className": "gulag grief",
+    "title": "April 7th, 2020<br>Gulag Gang used TNT dupers and pickaxes to excavate spawn all the way to bedrock.<br>Spawn had never been and has not since been destroyed this badly.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Spawn_decimation"
+  },
+  {
+    "id": 130,
+    "content": "Matrix",
+    "start": "2020-04-10",
+    "end": "2020-06-03",
+    "group": "gr",
+    "className": "norm",
+    "title": "April 10th, 2020 - June 3rd, 2020<br>This small group led by Aermyne was known for spamming 'Matrix' in the chat.<br>Their main goal was helping new players, so they quickly untered in conflict with Gulag Gang and Dauntless, and later left spawn to make a base far away.",
+    "url": "https://true-vanilla.fandom.com/wiki/Matrix"
+  },
+  {
+    "id": 131,
+    "content": "Dauntless",
+    "start": "2020-04-15",
+    "end": "2020-06-29",
+    "group": "gr",
+    "className": "zirya",
+    "title": "April 15th, 2020 - June 29th, 2020<br>The second major clan is established on TVE.<br>It had 13 members at its peak and was led by Ziryavoid.",
+    "url": "https://true-vanilla.fandom.com/wiki/Dauntless"
+  },
+  {
+    "id": 132,
+    "content": "Lunaria",
+    "start": "2020-04-19",
+    "end": "2020-06-04",
+    "group": "gr",
+    "className": "luna",
+    "title": "April 19th, 2020 - June 4th, 2020<br>Consisting of 3 players, its players did whatever, but not without lasting contributions to the server's history.",
+    "url": "https://true-vanilla.fandom.com/wiki/Lunaria"
+  },
+  {
+    "id": 133,
+    "content": "Gulag-Dauntless Alliance",
+    "start": "2020-04-20",
+    "end": "2020-05-14",
+    "group": "ud",
+    "className": "zirya",
+    "title": "April 20th, 2020 - May 14th, 2020<br>Gulag Gang makes an alliance with Dauntless, until unilaterally betraying them in a mass griefing event."
+  },
+  {
+    "id": 134,
+    "content": "Spawn Roof",
+    "start": "2020-04-27",
+    "group": "ud",
+    "className": "gulag ob",   
+    "title": "April 27th, 2020<br>Built by Gulag Gang so that more hostile mobs would spawn to hinder the escaping of new players from spawn.",
+    "type": "point"
+  },
+  {
+    "id": 135,
+    "content": "Jesus Grief",
+    "start": "2020-04-29",
+    "group": "ud",
+    "className": "gulag grief",
+    "title": "April 29th, 2020<br>dabiduwu's Jesus raided by Gulag Gang",
+    "type": "point"
+  },
+  {
+    "id": 136,
+    "content": "End Portal War I",
+    "start": "2020-04-30",
+    "end": "2020-05-24",
+    "group": "ud",
+    "className": "norm",
+    "title": "April 30th, 2020 - May 24th, 2020<br>A player named Lidee set out to destroy all 128 end portals on TVE.<br>Gulag Gang and Dauntless declared Lidee KOS (Kill On Sight), fighting him at spawn and even raiding his base. Portals were protected by lava.<br>Lidee was thought to have succeeded, but a while later it turned out that Lidee had kept 2 portals to himself.",
+    "url": "https://true-vanilla.fandom.com/wiki/End_Portal_War_(2020)"
+  },
+  {
+    "id": 137,
+    "content": "F Clan",
+    "start": "2020-05-04",
+    "end": "2020-06-04",
+    "group": "gr",
+    "className": "f",
+    "title": "May 4th, 2020 - June 4th, 2020<br>This 7-player group often changed leadership due to internal disputes.<br>All of its bases were tragically griefed in the end.",
+    "url": "https://true-vanilla.fandom.com/wiki/F_Clan"
+  },
+  {
+    "id": 138,
+    "content": "Gulag Guardians",
+    "start": "2020-05-05",
+    "end": "2020-06-05",
+    "group": "gr",
+    "className": "gulag",
+    "title": "May 5th, 2020 - June 5th, 2020<br>The largest group ever (28 players at its peak), a Gulag Gang subgroup.<br>It served as a co-op of players from Lunaria, F Clan, and some new players who wished to join Gulag Gang (dubbed Gulag Trainees).",
+    "url": "https://true-vanilla.fandom.com/wiki/Gulag_Guardians"
+  },
+  {
+    "id": 139,
+    "content": "Owner Killed",
+    "start": "2020-05-12",
+    "group": "ud",
+    "className": "zirya grief",    
+    "title": "May 12th, 2020<br>Grimone kills server owner penguin4215 in Dauntless' base, the only time an admin is killed on the server.",
+    "type": "point"
+  },
+  {
+    "id": 140,
+    "content": "Reef's Groups",
+    "start": "2020-05-12",
+    "end":"2020-07-13",
+    "group": "gr",
+    "className": "norm",
+    "title": "May 12th, 2020 - July 13th, 2020<br>Founded by former F Clan member BigManReef.<br>Initially known as the BigBoyMen Syndicate.<br>Later Veradicans on the 17th of May, and The BigMen on the 5th of June.",
+    "url": "https://true-vanilla.fandom.com/wiki/BigManReef%27s_groups"
+  },
+  {
+    "id": 141,
+    "content": "Major Griefs",
+    "start": "2020-05-14",
+    "group": "ud",
+    "className": "gulag grief",
+    "title": "May 14th, 2020<br>Lunaria, ZippierDazbo, BerkTR and Dauntless griefed by Gulag Gang, despite Gulag Gang's alliance with them all.<br>Background for the first two: F Clan gives coordinates of base to ZippierDazbo, who then betrays F Clan and griefs their base, inviting Lunaria's ed_perm (exxxx) to document the event.<br>Later that day, he publicly leaks his own base and Lunaria's base (coords traded for access to his raid farm) on the TVE Discord.<br>Both bases are then griefed by Gulag Gang.",
+    "type": "point"
+  },
+  {
+    "id": 143,
+    "content": "World Border Reached",
+    "start": "2020-05-19",
+    "group": "ud",
+    "className": "luna",
+    "title": "May 19th, 2020<br>exxxx reaches the Z+ world border, being the first one to do it on TVE.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/World_border"
+  },
+  {
+    "id": 144,
+    "content": "F Clan Grief II",
+    "start": "2020-05-21",
+    "group": "ud",
+    "className": "f",    
+    "title": "May 21st, 2020<br>F Clan base coords are leaked again and presumably griefed by Gulag Gang.",
+    "type": "point"
+  },
+  {
+    "id": 145,
+    "content": "All End Portals Gone",
+    "start": "2020-05-24",
+    "group": "ud",
+    "classname": "grief",
+    "title": "May 24th, 2020<br>Last protected portal is destroyed, Lidee claims none are left.",
+    "type": "point"
+  },
+  {
+    "id": 147,
+    "content": "Lidee Grief",
+    "start": "2020-05-28",
+    "group": "ud",
+    "className": "gulag grief",
+    "title": "May 28th, 2020",
+    "type": "point"
+  },
+  {
+    "id": 148,
+    "content": "VanillaIgnore",
+    "start": "2020-05-30",
+    "group": "ud",
+    "title": "May 30th, 2020<br>The first plugin on the server is added.",
+    "type": "point"
+  },
+  {
+    "id": 149,
+    "content": "New Leader in F Clan",
+    "start": "2020-05-31",
+    "group": "ud",
+    "className": "f", 
+    "title": "May 31st, 2020<br>GreatZeppelin is kicked out of F Clan, Dutch2011 becomes the new leader.",
+    "type": "point"
+  },
+  {
+    "id": 150,
+    "content": "Wrath",
+    "start": "2020-05-31",
+    "end": "2020-08-14",
+    "group": "gr",
+    "className": "wrath",
+    "title": "May 31st, 2020 - August 14th, 2020<br>Founded by Thug_LiFe6_6 and ZippierDazbo, 9 players at its peak.",
+    "url": "https://true-vanilla.fandom.com/wiki/Wrath"
+  },
+  {
+    "id": 151,
+    "content": "Crash Dupe",
+    "start": "2020-06-01",
+    "group": "ud",
+    "className": "luna grief",
+    "title": "June 1st, 2020<br>The crash dupe using fast movement hacks is discovered by Ecchou and Sheep.<br>Crashing the server multiple times in attempts to reproduce it, fast movement hacks are soon patched.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Crash_dupe"
+  },
+  {
+    "id": 152,
+    "content": "Major Leaving I",
+    "start": "2020-06-03",
+    "group": "ud",
+    "className": "norm",
+    "title": "June 3rd, 2020<br>Due to movement restrictions and more base leaks, many players quit the server.<br>Lunaria and F Clan quit, Gulag Guardians shortly after.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Major_leavings"
+  },
+  {
+    "id": 155,
+    "content": "F Clan, Veradicans Grief",
+    "start": "2020-06-04",
+    "group": "ud",
+    "className": "gulag grief",
+    "title": "June 4th, 2020",
+    "type": "point"
+  },
+  {
+    "id": 158,
+    "content": "The Coalition",
+    "start": "2020-06-05",
+    "end": "2020-06-29",
+    "group": "gr",
+    "className": "zirya",
+    "title": "June 5th, 2020 - June 29th, 2020<br>Creation of The Coalition, composed of Gulag Gang and Dauntless (25 players in total), ending with failure to organize the TVE Reunion.",
+    "url": "https://true-vanilla.fandom.com/wiki/The_Coalition"
+  },
+  {
+    "id": 160,
+    "content": "Lidee at world border",
+    "start": "2020-06-06",
+    "group": "ud",
+    "title": "June 6th, 2020<br>Lidee reaches the X+ world border.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/World_border"
+  },
+  {
+    "id": 161,
+    "content": "Major Leaving II",
+    "start": "2020-06-29",
+    "group": "ud",
+    "title": "June 29th, 2020<br>The server updates to 1.16.1, The Coalition disbands.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Major_leavings"
+  },
+  {
+    id: "B", content: "Cooling Era", 
+    title: "June 29th, 2020 - November 17th, 2020<br>Feeling betrayed, most OG players leave, and as the server cools down, a loyal playerbase is estabilished.<br>The last pure era without dupes.",
+    start: "2020-06-29", end: "2020-11-17",
+    type: "background", className: "cool"
+  },
+  {
+    id: "Bx", content: "Cooling Era", group: "e",
+    title: "June 29th, 2020 - November 17th, 2020<br>Feeling betrayed, most OG players leave, and as the server cools down, a loyal playerbase is estabilished.<br>The last pure era without dupes.",
+    start: "2020-06-29", end: "2020-11-16", className: "cool"
+  },
+  {
+    "id": 162,
+    "content": "Glitched Portal",
+    "start": "2020-06-30",
+    "group": "ud",
+    "className": "wrath",
+    "title": "June 30th, 2020<br>The first glitched portal appears on the roof of Wrath's base after the update.",
+    "type": "point"
+  },
+  {
+    "id": 165,
+    "content": "Massive Spawn Ocean I",
+    "start": "2020-07-10",
+    "end": "2020-10-19",
+    "group": "gr",
+    "className": "ocean",
+    "title": "July 10th, 2020 - October 19th, 2020<br>The First Massive Spawn Ocean is created at 0 0 by JustAnotherSheep in a 700x100 area using ocean makers.<br>On its last day, it is drained by an effort of 6 people.",
+    "url": "https://true-vanilla.fandom.com/wiki/JustAnotherSheep"
+  },
+  {
+    "id": 167,
+    "content": "Gulag Gang Grand Reserve Raid",
+    "start": "2020-07-18",
+    "group": "ud",
+    "className": "wrath grief",
+    "title": "July 18th, 2020<br>Follows after Gulag Gang gives everything they own to Wrath (coords, truth on raids, etc ...)",
+    "type": "point"
+  },
+  {
+    "id": 168,
+    "content": "Neo MAC",
+    "start": "2020-08-09",
+    "end": "2021-01-09",
+    "group": "gr",
+    "className": "norm",
+    "title": "August 9th, 2020 - January 9th, 2021<br>The Aristher Community's main base.",
+    "url": "https://true-vanilla.fandom.com/wiki/Neo_MAC"
+  },
+  {
+    "id": 169,
+    "content": "Wither Campaign",
+    "start": "2020-08-13",
+    "group": "ud",
+    "className": "wrath grief",
+    "title": "August 13th, 2020<br>Wrath spawns a whopping 700 withers at spawn (without dupe) and disbands the same day.",
+    "type": "point"
+  },
+  {
+    "id": 170,
+    "content": "Anomaly",
+    "start": "2020-08-13",
+    "end": "2020-10-11",
+    "group": "gr",
+    "className": "wrath",
+    "title": "August 13th, 2020 - October 11th, 2020<br>A final rebirth of Wrath and BigMen.",
+    "url": "https://true-vanilla.fandom.com/wiki/Anomaly"
+  },
+  {
+    "id": 171,
+    "content": "Diagonal Oceans",
+    "start": "2020-09-27",
+    "group": "ud",
+    "className": "ocean ob",
+    "title": "September 27-28th, 2020<br>Sheep's first diagonal oceans are made.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/JustAnotherSheep"
+  },
+  {
+    "id": 173,
+    "content": "The FreedMen",
+    "start": "2020-10-16",
+    "end": "2020-12-22",
+    "group": "gr",
+    "className": "fry",
+    "title": "October 16th 2020 - December 22nd, 2020<br>Known as Muisirun until December 4th, it was a small faction based on Friedmanism.",
+    "url": "https://true-vanilla.fandom.com/wiki/The_FreedMen"
+  },
+  {
+    "id": 175,
+    "content": "WBOP Grief",
+    "start": "2020-11-01",
+    "group": "ud",
+    "className": "grief",
+    "title": "November 1st, 2020<br>ThuG_LiFe6_6 arrives at the Z+ world border and griefs exxxx's World Border Obsidian Penis.",
+    "type": "point"
+  },
+  {
+    "id": 176,
+    "content": "CROSS FACTION",
+    "start": "2020-11-07",
+    "end": "2020-12-01",
+    "group": "gr",
+    "className": "norm",
+    "title": "November 7th, 2020 - December 2020<br>Based on worshipping upside-down crosses",
+    "url": "https://true-vanilla.fandom.com/wiki/CROSS_FACTION",
+  },
+  {
+    "id": 178,
+    "content": "Mass Duping",
+    "start": "2020-11-17",
+    "end": "2020-12-20",
+    "group": "ud",
+    "className": "norm",
+    "title": "November 17th, 2020 - December 20th, 2020<br>A player named LeftyIsHere starts using a secret dupe, which eventually spread into a mass duping campaign.<br>The dupe was patched by the owner, penguin4215, due to lag caused by it.",
+    "url" : "https://true-vanilla.fandom.com/wiki/Playerdata_Dupe"
+  },
+  {
+    id: "C", content: "Moon Era", 
+    title: "November 17th, 2020 - April 25th, 2021<br>This era is when the mass duping campaign alters the economy forever. redefining the playing experience on TVE.<br>This era ends with Gulag rushing the moon bases, draining spawn and proofing it against oceans.",
+    start: "2020-11-17", end: "2021-04-25",
+    type: "background", className: "moon"
+  },
+  {
+    id: "Cx", content: "Moon Era", group: "e",
+    title: "November 17th, 2020 - April 25th, 2021<br>This era is when the mass duping campaign alters the economy forever. redefining the playing experience on TVE.<br>This era ends with Gulag rushing the moon bases, draining spawn and proofing it against oceans.",
+    start: "2020-11-17", end: "2021-04-24", className: "moon"
+  },
+  {
+    "id": 179,
+    "content": "Update to 1.16.4",
+    "start": "2020-11-19",
+    "group": "ud",
+    "title": "November 19th, 2020<br>TVE updates to 1.16.4.",
+    "type": "point"
+  },
+  {
+    "id": 180,
+    "content": "Massive Spawn Ocean II",
+    "start": "2020-11-19",
+    "end": "2021-04-25",
+    "group": "gr",
+    "className": "ocean",
+    "title": "November 19th 2020<br>JustAnotherSheep works with Cwedin78 and AncyenT to make the Second Massive Spawn Ocean.",
+    "url": "https://true-vanilla.fandom.com/wiki/JustAnotherSheep"
+  },
+  {
+    "id": 181,
+    "content": "Lag Patch",
+    "start": "2020-11-25",
+    "group": "ud",
+    "title": "November 25th 2020<br>Audiobsessed, teebee_303, obyx and VoiceOfTheWorld had been lagging the server for weeks.<br>On this day, penguin4215 added a plugin to patch their lag methods.",
+    "type": "point"
+  },
+  {
+    "id": 182,
+    "content": "Death Note",
+    "start": "2020-12-01",
+    "end": "2020-12-20",
+    "group": "gr",
+    "className": "norm",
+    "title": "December 1st, 2020 - December 20th, 2020<br>A group that tried to dry the Second Massive Spawn Ocean",
+    "url": "https://true-vanilla.fandom.com/wiki/Death_Note"
+  },
+  {
+    "id": 185,
+    "content": "End Ocean",
+    "start": "2020-12-06",
+    "group": "ud",
+    "className": "ocean ob",
+    "title": "December 6th, 2020<br>The end island's ocean gets built, by JustAnotherSheep and Sofunga.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/JustAnotherSheep"
+  },
+  {
+    "id": 186,
+    "content": "Wiki Project",
+    "start": "2020-12-09",
+    "group": "ud",
+    "title": "December 9th, 2020<br>The TVE Wiki is started by Elioty2.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/True_Vanilla_Experiment_Wiki"
+  },
+  {
+    "id": 187,
+    "content": "Circular Spawn Ocean",
+    "start": "2020-12-12",
+    "group": "ud",
+    "className": "ocean ob",
+    "title": "December 12th, 2020<br>The circular spawn ocean is created between the 12th and 14th, by Sheep.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/JustAnotherSheep"
+  },
+  {
+    "id": 188,
+    "content": "Moon Base",
+    "start": "2020-12-14",
+    "group": "ud",
+    "classname": "ob",
+    "title": "December 14th, 2020<br>Consisted of major dupe stashes in the end, built in a week.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Moon_Base"
+  },
+  {
+    "id": 192,
+    "content": "Post-Dupe Wither Campaign",
+    "start": "2020-12-21",
+    "group": "ud",
+    "className": "grief",
+    "title": "December 21st, 2020<br>1000 wither are spawned, by Grimone and Cyrobalt, in nether and overworld spawns, using duped materials.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/1000_Withers_Spawned"
+  },
+  {
+    "id": 194,
+    "content": "Obsidian Roof",
+    "start": "2020-12-27",
+    "group": "ud",
+    "className": "ocean ob",
+    "title": "December 27th, 2020<br>An obsidian roof gets built at spawn by Sheep, to prevent ocean drainages.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/JustAnotherSheep"
+  },
+    {
+    "id": 197,
+    "content": "Neo MAC Grief",
+    "start": "2021-01-09",
+    "group": "ud",
+    "className": "norm grief",
+    "title": "January 9th, 2021<br>Neo MAC gets griefed, and abandoned.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Neo_MAC"
+  },
+  {
+    "id": 198,
+    "content": "Make Oceans, Not War",
+    "start": "2021-01-14",
+    "group": "ud",
+    "className": "ocean ob",
+    "title": "January 14th, 2021<br>The \"Make Oceans, Not War\" mapart gets finished, by Sheep and Sofunga .",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/JustAnotherSheep"
+  },
+  {
+    "id": 199,
+    "content": "Gulag Gang to Come Back",
+    "group": "ud",
+    "className": "gulag",
+    "start": "2021-02-06",
+    "title": "February 6th, 2021<br>Gulag Gang starts preparations in order to come back to TVE (namely re-estabilishing communications and obtaining duped items).",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Gulag_Gang"
+  },
+  {
+    "id": 200,
+    "content": "Downtime",
+    "start": "2021-02-13",
+    "group": "ud",
+    "className": "grief",
+    "title": "February 13th, 2021<br>Penguin temporarily shuts down TVE, as he is no longer able to run it.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Penguin4215"
+  },
+  {
+    "id": 201,
+    "content": "2nd Administration",
+    "start": "2021-02-16", "end": "2021-09-21",
+    "group": "ea", "className": "norm",
+    "title": "February 16th, 2021 - September 22nd, 2021<br>Penguin transfers ownership to sleepylessons, and cuts ties with TVE for good.",
+    "url": "https://true-vanilla.fandom.com/wiki/Sleepylessons"
+  },
+  {
+    "id": 202,
+    "content": "Discord Censorship",
+    "start": "2021-02-16",
+    "group": "ud",
+    "className": "grief",
+    "title": "February 16th, 2021<br>sleepylessons enforces Discord TOS rules on the TVE Discord<br>(volunteer moderators, banning problematic users).",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Sleepylessons"
+  },
+  {
+    "id": 203,
+    "content": "Bennooo Cult",
+    "start": "2021-02-16",
+    "group": "ud",
+    "title": "February 16th, 2021<br>The cult for Bennooo starts after he helped sleepylessons on some tests.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Bennooo"
+  },
+  {
+    "id": 204,
+    "content": "Ungriefed End Portals",
+    "start": "2021-02-17",
+    "group": "ud",
+    "className": "gulag",
+    "title": "February 17th, 2021<br>Gulag Gang discovers that 2 end portals were left ungriefed by Lidee , and updated the portal list.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Gulag_Gang"
+  },
+  {
+    "id": 205,
+    "content": "TVE Wiki Restarted",
+    "start": "2021-02-20",
+    "group": "ud",
+    "title": "February 20th, 2021<br>The TVE Wiki is restarted with a new team of archivists.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/True_Vanilla_Experiment_Wiki"
+  },
+  {
+    "id": 206,
+    "content": "TVE Birthday Party I",
+    "start": "2021-03-06",
+    "group": "ud",
+    "className": "bd",
+    "title": "March 6th, 2021<br>The TVE Birthday Party is held at spawn.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/TVE_Birthday_Meetup_(2021)"
+  },
+  {
+    "id": 207,
+    "content": "The River of Wheat",
+    "start": "2021-03-10",
+    "end": "2021-04-10",
+    "group": "gr",
+    "className": "norm",
+    "title": "March 10th, 2021 - April 10th, 2021 (unconfirmed)<br>The River of Wheat is built by Sno_fro.<br>An iconic spawn build, it was griefed by teebee303 just a month later.",
+    "url": "https://true-vanilla.fandom.com/wiki/The_River_of_Wheat"
+  },
+  {
+    "id": 208,
+    "content": "World Border Travels I",
+    "start": "2021-03-14",
+    "group": "ud",
+    "title": "March 14th, 2021<br>Cyrobalt reaches the Z- world border, closely followed by EficaciousMig47.<br>Aermyne reaches the X+ world border on the next day.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/World_border"
+  },
+  {
+    "id": 211,
+    "content": "North Canal (10k)",
+    "start": "2021-03-23",
+    "group": "ud",
+    "className": "norm ob",
+    "title": "March 23rd, 2021<br>The North Canal is started by BigManReef and the Canal Co-Op.<br>The goal of 10k blocks is surpassed on the 29th.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/North_Canal"
+  },
+    {
+    "id": 212,
+    "content": "The Canal Co-Op",
+    "start": "2021-03-23",
+    "end": "2021-05-14",
+    "group": "gr",
+    "className": "norm",
+    "title": "March 23rd, 2021 - May 14th, 2021<br>Started by BigManReef to construct the North Canal.<br>Eventually disbands after achieving goal of 10k blocks.",
+    "url": "https://true-vanilla.fandom.com/wiki/Canal_Co-Op"
+  },
+  {
+    "id": 214,
+    "content": "Gulag Gang",
+    "group": "gr",
+    "className": "gulag",
+    "start": "2021-04-05",
+    "end": "2021-04-25",
+    "title": "April 5th, 2021 - April 25th, 2021<br>Gulag Gang officially returns in preparation for the Spawn Ocean War.",
+    "url": "https://true-vanilla.fandom.com/wiki/Gulag_Gang"
+  },
+  {
+    "id": 216,
+    "content": "N*ggang",
+    "group": "gr",
+    "className": "gulag",
+    "start": "2021-04-12",
+    "end": "2021-04-25",
+    "title": "April 12th, 2021 - April 25th, 2021<br>A rebirth of Gulag Guardians for the Second Spawn Ocean War.",
+    "url": "https://true-vanilla.fandom.com/wiki/N****ng"
+  },
+  {
+    "id": 217,
+    "content": "Spawn Pubes",
+    "start": "2021-04-15",
+    "end": "2022-08-12",
+    "group": "gr",
+    "className": "gulag",
+    "title": "April 15th, 2021 - August 12th, 2022<br>The Spawn Pubes are built to prevent future flooding and spawn is fully drained.<br>Griefed by gite",
+    "url": "https://true-vanilla.fandom.com/wiki/Pubes"
+  },
+  {
+    "id": 218,
+    "content": "Spawn Ocean War",
+    "start": "2021-04-15",
+    "end": "2021-04-25",
+    "group": "ud",
+    "className": "gulag",
+    "title": "April 15th, 2021 - April 25th, 2021<br>The 2nd Massive Spawn Oeean is fully drained and the Spawn Pubes are built.",
+    "url": "https://true-vanilla.fandom.com/wiki/Pubes"
+  },
+  {
+    "id": 219,
+    "content": "Nether Hub",
+    "start": "2021-04-20",
+    "group": "ud",
+    "className": "ob",
+    "title": "April 20th, 2021<br>The nether hub gets fully rebuilt by a mix of players, including obyx.",
+    "type": "point",
+  },
+  {
+    id: "D", content: "Era of Silence I", 
+    title: "April 25th, 2021 - September 26th, 2021<br>With spawn proofed and dupe stashes taken, there is not much incentive for competitive players to play continuously.<br>Average playercount is less than 5, often hitting 0.",
+    start: "2021-04-25", end: "2021-09-26",
+    type: "background", className: "silent", url: "https://true-vanilla.fandom.com/wiki/Era_of_Silence"
+  },
+    {
+    id: "Dx", content: "Era of Silence I", group: "e",
+    title: "April 25th, 2021 - September 26th, 2021<br>With spawn proofed and dupe stashes taken, there is not much incentive for competitive players to play continuously.<br>Average playercount is less than 5, often hitting 0.",
+    start: "2021-04-25", end: "2021-09-25", className: "silent", url: "https://true-vanilla.fandom.com/wiki/Era_of_Silence"
+  },
+  {
+    "id": 223,
+    "content": "Necro Town",
+    "start": "2021-05-15",
+    "end": "2021-05-25",
+    "group": "gr",
+    "className": "norm",
+    "title": "May 15th, 2021 - May 25th, 2021<br>A base founded by a group of friends, known for its members having 'necro' in their usernames.<br>Informally, they were known as the Necro Group.",
+    "url": "https://true-vanilla.fandom.com/wiki/Necro_Town"
+  },
+  {
+    "id": 225,
+    "content": "H*ntai Sign Meetup",
+    "start": "2021-05-26",
+    "group": "ud",
+    "title": "May 26th, 2021",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/H*ntai_Sign_Meetup"
+  },
+  {
+    "id": 231,
+    "content": "World Border Travels II",
+    "start": "2021-07-06",
+    "group": "ud",
+    "title": "July 6th, 2021 - July 9th, 2021<br>exxxx reaches all cardinal borders. Aermyne reaches the X- world border.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/World_border"
+  },
+  {
+    "id": 235,
+    "content": "Spawn Party I",
+    "start": "2021-07-09",
+    "group": "ud",
+    "className": "tvg",
+    "title": "July 9th, 2021<br>The (First) Spawn Party is held, reaching a (local) peak of 18 online players at the same time.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Spawn_Party"
+  },
+  {
+    "id": 236,
+    "content": "Monkey Gang",
+    "start": "2021-07-09",
+    "end": "2021-07-20",
+    "group": "gr",
+    "className": "norm",
+    "title": "July 9th, 2021 - July 20th, 2021<br>Monkey Gang is created after the party.<br>A small anti-Monkey Gang group commences activities on the 13th, though both stop playing.",
+  },
+  {
+    "id": 239,
+    "content": "True Vanilla Gang",
+    "start": "2021-07-14",
+    "end": "2022-03-07",
+    "group": "gr",
+    "className": "tvg",
+    "title": "July 14th, 2021 - March 7th, 2022<br>Initially a small base by Brsph, Ramoops and Jazzbears, eventually becomes the community-oriented True Vanilla Gang (TVG).",
+    "url": "https://true-vanilla.fandom.com/wiki/True_Vanilla_Gang"
+  },
+  {
+    "id": 241,
+    "content": "World Border Travels III",
+    "start": "2021-07-26",
+    "group": "ud",
+    "title": "July 26th, 2021 - July 29th, 2021<br>Mintraft reaches the X+, X+/Z+ and Z+ world border.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/World_border"
+  },
+  {
+    "id": 244,
+    "content": "TVE Shutdown I",
+    "start": "2021-07-29",
+    "end": "2021-08-18",
+    "group": "ud",
+    "className": "norm",
+    "title": "July 29th, 2021 - August 18th, 2021<br>After days of constant lag, small chunk corruptions and various server crashes, TVE shuts down.",
+  },
+  {
+    "id": 246,
+    "content": "Spawn Party II",
+    "start": "2021-08-24",
+    "group": "ud",
+    "className": "tvg",
+    "title": "August 24th, 2021<br>The Second Spawn Party is held, also by Efic and Red_ICE.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Second_Spawn_Party"
+  },
+  {
+    "id": 247,
+    "content": "Anarchyville",
+    "start": "2021-08-31",
+    "end": "2021-11-22",
+    "group": "gr",
+    "className": "tvg",
+    "title": "August 31st, 2021<br>Initially announced as \"Place of the Challenge\" by TVG, later became a spawn base experiment on September 26th, 2021.<br>Attracted significant player activity.<br>TVG stops maintaining the base on November 1st, and it is eventually griefed on the 22nd.",
+    "url": "https://true-vanilla.fandom.com/wiki/Anarchyville"
+  },
+  {
+    "id": 251,
+    "content": "3rd Administration",
+    "start": "2021-09-22", "end": "2022-12-14",
+    "group": "ea", "className": "norm",
+    "title": "September 22nd, 2021 - December 15th, 2022<br>TVE gets updated to 1.17.1, now fully owned by Aermyne and turret001.",
+    "url": "https://true-vanilla.fandom.com/wiki/Aermyne"
+  },
+  {
+    "id": 252,
+    "content": "Spawn Party III",
+    "start": "2021-09-24",
+    "group": "ud",
+    "title": "September 24th, 2021<br>The Third Spawn Party is held by EficaciousMig47 and Red_ICE.",
+    "className": "tvg",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Third_Spawn_Party"
+  },
+  {
+    id: "E", content: "Chaotic Era", 
+    title: "September 26th, 2021 - September 18th, 2022<br>Anarchyville relits interest in the server, with activities transitioning into a community-focused character around the spawn region.<br>(contrary to the typical competitive and toxic character of the average anarchy server)",
+    start: "2021-09-26", end: "2022-09-18",
+    type: "background", className: "chaos",
+  },
+  {
+    id: "Ex", content: "Chaotic Era", group: "e",
+    title: "September 26th, 2021 - September 18th, 2022<br>Anarchyville relits interest in the server, with activities transitioning into a community-focused character around the spawn region.<br>(contrary to the typical competitive and toxic character of the average anarchy server)",
+    start: "2021-09-26", end: "2022-09-17", className: "chaos",
+  },
+  {
+    "id": 257,
+    "content": "Vertical Border Reached",
+    "start": "2021-10-01",
+    "group": "ud",
+    "title": "October 1st, 2021<br>Cyrobalt becomes the first player to reach the highest possible Y axis coordinates (sky limit) at 20 million blocks.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/World_border"
+  },
+  {
+    "id": 258,
+    "content": "Anarchyville Grief I",
+    "start": "2021-10-12",
+    "className": "tvg grief",
+    "title": "October 12th, 2021<br>After the subsequent restoration, interest starts to wane, although stabilises.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Anarchyville"
+  },
+  {
+    "id": 259,
+    "content": "TVG Halloween Build Contest",
+    "start": "2021-10-30",
+    "group": "ud",
+    "className": "tvg",
+    "title": "October 30, 2021<br>The TVG Halloween Build Contest is held at Anarchyville, with BigManReef as the winner.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Anarchyville"
+  },
+  {
+    "id": 260,
+    "content": "End Ocean Drained",
+    "start": "2021-10-01",
+    "group": "ud",
+    "className": "ocean grief",
+    "title": "The end ocean is presumed to be drained sometime during October 2021.",
+    "type": "point",
+  },
+  {
+    "id": 262,
+    "content": "Small Bamboo War",
+    "start": "2021-11-02",
+    "group": "ud",
+    "className": "tvg grief",
+    "title": "November 2nd, 2021<br>A bamboo forest appears in Anarchyville, and another in the spawn region.<br>This leads to a small bamboo war.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/The_2021_Bamboo_Forests"
+  },
+  {
+    "id": 263,
+    "content": "Main End Island Excavation",
+    "start": "2021-11-02",
+    "end": "2022-01-21",
+    "group": "ud",
+    "className": "norm",
+    "title": "November 2nd, 2021 - January 21, 2021<br>The entirety of the end island is dug out by lildrainpipe and WhipsterStain.",
+    "url": "https://true-vanilla.fandom.com/wiki/Main_End_Island_Excavation"
+  },
+  {
+    "id": 266,
+    "content": "Spawn Decimation II",
+    "start": "2021-11-05",
+    "group": "ud",
+    "className": "gulag grief",
+    "title": "November 5th, 2021<br>Gulag and N*ggang very briefly come back to grief spawn once again.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Gulag_Gang"
+  },
+  {
+    "id": 267,
+    "content": "Nether Roof Hole",
+    "start": "2021-11-06",
+    "end": "2021-11-30",
+    "group": "ud",
+    "className": "tvg ob",
+    "title": "November 6th, 2021 - November 30th, 2021<br>EficaciousMig47 (Efic) expands the nether roof hole, making the roof easier to get on.",
+    "url": "https://true-vanilla.fandom.com/wiki/Nether_roof"
+  },
+  {
+    "id": 271,
+    "content": "Anarchyville Grief II",
+    "start": "2021-11-22",
+    "group": "ud",
+    "className": "tvg grief",
+    "title": "November 22nd, 2021<br>Cyrobalt spawns 361 withers on Anarchyville.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Anarchyville"
+  },
+  {
+    "id": 277,
+    "content": "TVE updates to 1.18.1.",
+    "start": "2021-12-19",
+    "group": "ud",
+    "title": "December 19th, 2021",
+    "type": "point"
+  },
+  {
+    "id": 278,
+    "content": "Pube Expansion",
+    "start": "2021-12-19",
+    "group": "ud",
+    "className": "gulag ob",
+    "title": "19th December, 2021<br>In an effort from Gulag Gang and N*ggang, the pubes grow to the new 1.18 height limit.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Pubes"
+  },
+  {
+    "id": 286,
+    "content": "Decreasing Activity",
+    "start": "2022-01-01",
+    "group": "ud",
+    "title": "During January 2022<br>Efic and Mirovski start to break end portals in a failed attempt to make an End portal war.<br>The remaining playerbase goes to their respective bases, most of the activity via chat.",
+    "type": "point",
+  },
+  {
+    "id": 288,
+    "content": "Suicide Notes Base",
+    "start": "2022-02-01",
+    "group": "ud",
+    "className": "ob",
+    "title": "During February 2022<br>The suicide notes base by an unknown player near spawn, gets built, containing notes about his thoughts.",
+    "type": "point",
+  },
+  {
+    "id": 289,
+    "content": "Another Spawn Base",
+    "start": "2022-02-14",
+    "group": "ud",
+    "className": "ob",
+    "title": "During February 2022<br>A small, different \"spawn base\" gets built by unknown players, staying around for a week.<br>The base itself has stood for years since.",
+    "type": "point",
+  },
+  {
+    "id": 291,
+    "content": "Whipster-obyx conflict",
+    "start": "2022-03-03",
+    "group": "ud",
+    "title": "March 3rd, 2022<br>A fight at spawn leads to a 2 month long tense rivarly between obyx and WhipsterStain.",
+    "type": "point",
+  },
+  {
+    "id": 292,
+    "content": "Spawn Gardens",
+    "start": "2022-03-04",
+    "end": "2022-03-20",
+    "group": "ud",
+    "className": "norm",
+    "title": "March 4th, 2022<br>lildrainpipe and WhipsterStain start helping new players at spawn, creating the short lived spawn gardens.<br>The overarching conflict leads to the lavacasting (lavabox) of the spawn gardens by BigManReef.",
+    "url": "https://true-vanilla.fandom.com/wiki/Whipster%27s_spawn_gardens"
+  },
+  {
+    "id": 293,
+    "content": "TVE Birthday Party II",
+    "start": "2022-03-06",
+    "group": "ud",
+    "className": "bd",
+    "title": "6th March, 2022<br>The 2022 TVE Birthday Parties are held, by TVG and Red_ICE.<br>They hit a combined peak of 20 players, the highest in a year and the highest for an event.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/TVE_Birthday_Meetup_(2022)"
+  },
+  {
+    "id": 298,
+    "content": "TVE updates to 1.18.2",
+    "start": "2022-03-12",
+    "group": "ud",
+    "title": "March 12th, 2022",
+    "type": "point",
+  },
+  {
+    "id": 302,
+    "content": "TVE Crash",
+    "start": "2022-03-16",
+    "group": "ud",
+    "title": "March 16th, 2022<br>TVE crashes after a failed Tp exploit attempt from Churka and obyx.<br>This changes anticheat restrictions for some time.",
+    "type": "point",
+  },
+  {
+    "id": 306,
+    "content": "Cat Guardians",
+    "start": "2022-03-23",
+    "end": "2022-04-17",
+    "group": "gr",
+    "className": "cat",
+    "title": "March 23rd, 2022 - April 17th, 2022<br>A trio known for their tp exploit, which they were secretive about.<br>Its members eventually joined Spawn Nomads.",
+    "url": "https://true-vanilla.fandom.com/wiki/Cat_Guardians"
+  },
+  {
+    "id": 307,
+    "content": "Tp exploit",
+    "start": "2022-03-14",
+    "end": "2022-12-15",
+    "group": "ud",
+    "className": "cat",
+    "title": "March 2th, 2022 - December 15th, 2022<br>The tp exploit is found and experimented with by the Cat Guardians.<br>Namely, world borders are reached and travel is trivialised.<br>Initially gatekept by the Cat Guardians, later refined and utilized by Spawn Nomads until its patching.",
+    "url": "https://true-vanilla.fandom.com/wiki/Tp_exploit"
+  },
+  {
+    "id": 308,
+    "content": "World Border Mania",
+    "start": "2022-03-24",
+    "group": "ud",
+    "className": "cat",
+    "title": "24th March, 2022 - March 28th, 2022<br>Nether world borders are finally reached on TVE, among many others.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/World_border"
+  },
+  {
+    "id": 314,
+    "content": "Spawn Base",
+    "start": "2022-04-17",
+    "end": "2022-05-05",
+    "group": "ud",
+    "title": "April 17th, 2022 - May 5th, 2022<br>The spawn base, later the initial Spawn Nomads base, is created by pluto.<br>Attracted activity especially from new players.<br>Destroyed by withers after abandonment.",
+    "className": "nomads",
+    "url": "https://true-vanilla.fandom.com/wiki/Spawn_base_(Spawn_Nomads)",
+  },
+  {
+    "id": 315,
+    "content": "Spawn Nomads",
+    "start": "2022-04-17",
+    "end": "2023-04-30",
+    "group": "gr",
+    "className": "nomads",
+    "title": "April 17th, 2022 - April 30th, 2023 (tentative, TVE Shutdown II)<br>The Spawn Nomads group is created by pluto.<br>It was the final lasting group before the death of TVE, known for exploits and the Tukolh base.",
+    "url": "https://true-vanilla.fandom.com/wiki/Spawn_Nomads"
+  },
+  {
+    "id": 316,
+    "content": "North Canal (100k)",
+    "start": "2022-04-18",
+    "group": "ud",
+    "title": "April 18th, 2022<br>It is found that the old North Canal quietly grew up to 100k out due to secret efforts, being that its final milestone.",
+    "type": "point",
+    "className": "norm ob",
+    "url": "https://true-vanilla.fandom.com/wiki/North_Canal"
+  },
+  {
+    "id": 317,
+    "content": "ForestBot",
+    "start": "2022-04-20",
+    "group": "ud",
+    "className": "norm ob",
+    "title": "April 20th, 2022<br>The beloved ForestBot spawns on TVE for the first time.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/ForestBot"
+  },
+  {
+    "id": 318,
+    "content": "Final non-tp Border Travel",
+    "start": "2022-04-21",
+    "group": "ud",
+    "title": "April 21st, 2022<br>The overworld Z+ border is reached by Feb29, on foot.<br>Spawn Nomads scrambles to remove proof of the tp exploit at the border to hide its existence.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Feb29(UnreadableCode)"
+  },
+  {
+    "id": 321,
+    "content": "Exploits",
+    "start": "2022-05-19",
+    "group": "ud",
+    "title": "May 19th, 2022<br>Gite, on his own, starts to find out about the Tp exploit and other ones.<br>These are later consolidated and put into practice by Spawn Nomads.",
+    "className": "nomads",
+    "type": "point",
+  },
+  {
+    "id": 322,
+    "content": "Nomads & Friends",
+    "start": "2022-05-26",
+    "end": "2022-12-3",
+    "group": "gr",
+    "className": "nomads",
+    "title": "May 26th, 2022 - December 3rd, 2022<br>A group that split from Spawn Nomads in order to seek its downfall.<br>The root was a fight between Chile_Curtido and gite, resulting in the grief of the Spawn Nomads permanent base.<br>",
+    "url": "https://true-vanilla.fandom.com/wiki/Nomads_%26_Friends"
+  },
+  {
+    "id": 328,
+    "content": "Rollback",
+    "start": "2022-06-27",
+    "group": "ud",
+    "title": "June 26-28th, 2022<br>A small overworld rollback is done (a save from June 18-20th) due to world/chunk corruption.",
+    "type": "point",
+  },
+  {
+    "id": 331,
+    "content": "Spawn Party IV",
+    "start": "2022-07-17",
+    "group": "ud",
+    "className": "nomads",
+    "title": "July 17th, 2022<br>The Fourth Spawn Party is held by the Spawn Nomads.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Fourth_Spawn_Party"
+  },
+  {
+    "id": 333,
+    "content": "Mintraft Scammed",
+    "start": "2022-07-28",
+    "group": "ud",
+    "title": "July 28th, 2022<br>The Spawn Nomads claims the Necro Town books from Mintraft and LordElGato.",
+    "className": "nomads grief",
+    "type": "point",
+    "url": "https://www.youtube.com/watch?v=1-LxnHF2OOw"
+  },
+  {
+    "id": 339,
+    "content": "Amongus Poopers",
+    "start": "2022-09-03",
+    "group": "ud",
+    "className": "ob",
+    "title": "September 3rd, 2022<br>The Amongus Poopers mapart at spawn is finished.",
+    "type": "point",
+  },
+  {
+    "id": 340,
+    "content": "New Spawn Ocean",
+    "start": "2022-09-05",
+    "end": "2023-01-01",
+    "group": "gr",
+    "className": "ocean",
+    "title": "September 5th, 2022 - January 1st, 2023<br>A new spawn ocean is created under the Amongus mapart<br>It is drained around New Year's.",
+  },
+  {
+    "id": 342,
+    "content": "Spawn Party V",
+    "start": "2022-09-15",
+    "group": "ud",
+    "className": "nomads",
+    "title": "September 15th, 2022",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Fifth_Spawn_Party"
+  },
+  {
+    id: "F", content: "Tukolh Era", 
+    title: "September 18th, 2022 - April 30th, 2023<br>The remaining playerbase centers activities around Tukolh, all the way until the server shuts down.",
+    start: "2022-09-18", end: "2023-04-30",
+    type: "background", className: "tuk",
+  },
+  {
+    id: "Fx", content: "Tukolh Era", group: "e", 
+    title: "September 18th, 2022 - April 30th, 2023<br>The remaining playerbase centers activities around Tukolh, all the way until the server shuts down.",
+    start: "2022-09-18", end: "2023-04-29", className: "tuk",
+  },
+  {
+    "id": 343,
+    "content": "Tukolh",
+    "start": "2022-09-18",
+    "end": new Date(),
+    "group": "gr",
+    "className": "nomads",
+    "title": "September 18th, 2022<br>The spawn base Tukolh (The United Kingdom Of Lithuanian Humans) is created by Efic.<br>Activity starts to pick up exactly a month later.<br>It became the main hub of activity for TVE.<br>Standing to this day.",
+    "url": "https://true-vanilla.fandom.com/wiki/Tukolh_(spawn_base)"
+  },
+  {
+    "id": 348,
+    "content": "Tukolh Grief I",
+    "start": "2022-10-21",
+    "group": "ud",
+    "className": "nomads grief",
+    "title": "October 21st, 2022<br>Tukol suffers its first small grief at the hands of Nomads & Friends.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Tukolh_(spawn_base)#First_grief_(21st_October_2022_-_6th_November_2022)"
+  },
+  {
+    "id": 350,
+    "content": "Tukolh Grief II",
+    "start": "2022-11-06",
+    "group": "ud",
+    "className": "nomads grief",
+    "title": "November 6th, 2022<br>Tukolh suffers its first big grief.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Tukolh_(spawn_base)#Big_griefs_&_war_between_Tukol_members_and_Nomads_&_Friends_(6th_November_2022-_December_2022)"
+  },
+  {
+    "id": 351,
+    "content": "Tukolh Grief III",
+    "start": "2022-11-11",
+    "group": "ud",
+    "className": "nomads grief",
+    "title": "November 6th, 2022<br>A grief more severe than the last.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Tukolh_(spawn_base)#Next_2_griefs_(severe,_11th-13th_Nov_2022)"
+  },  
+  {
+    "id": 352,
+    "content": "Tukolh Grief IV",
+    "start": "2022-11-13",
+    "group": "ud",
+    "className": "nomads grief",
+    "title": "November 6th, 2022<br>Tukolh is terraformed into a Plains biome.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Tukolh_(spawn_base)#Last_big_grief,_prior_building_and_later_rebuilding_(13th_Nov-1st_Dec)"
+  },
+  {
+    "id": 353,
+    "content": "Tukolh Grief V",
+    "start": "2022-12-02",
+    "group": "ud",
+    "className": "nomads grief",
+    "title": "December 2nd, 2022<br>Tukolh suffers its final big grief after a month of them.<br>The base transitions into an underground building style to make future griefing more difficult.<br>The griefers (Nomads & Friends) lose activity and end up ceasing operations.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Tukolh_(spawn_base)#Last_smaller_grief_and_finishing_touches_for_this_period_(1st-3rd_Dec)"
+  },
+  {
+    "id": 358,
+    "content": "4th Administration",
+    "start": "2022-12-15", "end": "2023-04-29",
+    "group": "ea", "className": "norm",
+    "title": "December 15th, 2022 - April 30th, 2023<br>Now run by NaiHaz (and obyx), TVE comes back in 1.19.2.",
+    "url": "https://true-vanilla.fandom.com/wiki/NaiHaz"
+  },
+  {
+    "id": 360,
+    "content": "Anticheat Restrictions",
+    "start": "2022-12-18",
+    "group": "ud",
+    "className": "grief",
+    "title": "December 18th, 2022<br>Seeking to attract new player activity, TVE's new admins restrict flight and remove nether roof access (automatically removing bedrock holes).",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/NaiHaz%27s_period_of_TVE_(2023)"
+  },
+  {
+    "id": 364,
+    "content": "Consequences",
+    "start": "2023-01-04",
+    "group": "ud",
+    "title": "January 4th, 2023<br>The momentum that TVE had just after the 1.19.2 update has completely vanished.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/NaiHaz%27s_period_of_TVE_(2023)"
+  },
+  {
+    "id": 368,
+    "content": "Tukolh Grief VI",
+    "start": "2023-02-23",
+    "group": "ud",
+    "className": "nomads grief",
+    "title": "February 23rd, 2023<br>Tukolh suffers a small grief from Crickz420, its last one until 2025.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Tukolh_(spawn_base)#Slow_and_steady_progress_(December_2022-February_2023)"
+  },
+  {
+    "id": 371,
+    "content": "TVE Birthday Party III",
+    "start": "2023-03-06",
+    "group": "ud",
+    "className": "bd",
+    "title": "March 6th, 2023<br>The 2023 TVE Birthday Party is held, bringing back a bit of activity on the server, and part of the old playerbase.<br>Activity does not last after.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/TVE_Birthday_Meetup_(2023)"
+  },
+  {
+    "id": 374,
+    "content": "Tukolh Expansion",
+    "start": "2023-03-15",
+    "group": "ud",
+    "className": "nomads",
+    "title": "March 15th, 2023<br>Tukolh gains new builds and builders, becoming, once again, the point of activity on the server.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Tukolh_(spawn_base)#Small_tree_war,_spark_of_activity_and_final_development_(March-April_2023)",
+  },
+  {
+    "id": 375,
+    "content": "Tree War",
+    "start": "2023-03-30",
+    "end": "2023-04-08",
+    "group": "ud",
+    "className": "nomads",
+    "title": "March 30th, 2023 - April 8th, 2023",
+    "url": "https://true-vanilla.fandom.com/wiki/Tukolh_(spawn_base)#Small_tree_war,_spark_of_activity_and_final_development_(March-April_2023)"
+  },
+  {
+    "id": 378,
+    "content": "Silence in Tukolh",
+    "start": "2023-04-12",
+    "group": "ud",
+    "className": "nomads",
+    "title": "April 12th, 2023<br>Tukolh's activity stops, as the server stops having barely any players (only SkeeverEyes is active on Tukolh and TVE at this point).",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Tukolh_(spawn_base)#Small_tree_war,_spark_of_activity_and_final_development_(March-April_2023)" 
+  },
+  {
+    "id": 379,
+    "content": "TVE Shutdown II",
+    "start": "2023-04-30",
+    "group": "ud",
+    "className": "norm grief",
+    "type": "point",
+    "title": "April 30th, 2023<br>TVE gets shut down at the end of the month, players are warned 1 day prior. A small rushed party is held, with the server shutting down at midnight.<br>The official Discord is deleted, Efic makes a new community Discord to keep the playerbase.",
+    "url": "https://www.youtube.com/watch?v=zbaS7JkedRo"
+  },
+
+  {id: "Xa",content: "", start: "2023-04-30", end: "2025-01-18", type: "background", className: "dead"},
+
+  {
+    "id": 381,
+    "content": "TVE To Return",
+    "start": "2025-01-10",
+    "group": "ud",
+    "title": "January 10th, 2025<br>It is announced that TVE is coming back.<br>There are issues, namely the fact that the world download was there, but not the playerdata.<br>Polls are held to decide whether the world should be reset and should player data loss be compensated.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/The_loss_of_the_world_data"
+  },
+  {
+    id: "G", content: "Era of Silence II", 
+    title: "January 18th, 2025 - October 5th, 2025<br>The prelude to this Era of Silence is similar to the first one.<br>Major groups scramble to find the last stashes revealed by the public world download, and start to lose interest when it is done.",
+    start: "2025-01-18", end: "2025-10-05",
+    type: "background", className: "silent",
+  },
+  {
+    id: "Gx", content: "Era of Silence II", group: "e", 
+    title: "January 18th, 2025 - October 5th, 2025<br>The prelude to this Era of Silence is similar to the first one.<br>Major groups scramble to find the last stashes revealed by the public world download, and start to lose interest when it is done.",
+    start: "2025-01-18", end: "2025-10-04", className: "silent",
+  },
+  {
+    "id": 382,
+    "content": "5th Administration",
+    "start": "2025-01-18", "end": "2025-10-04",
+    "group": "ea", "className": "norm",
+    "title": "January 18th, 2025 - October 5th, 2025<br>TVE comes back up, in 1.21.4, run by gite as the new admin.<br>(Note: Technically not transferred, more like taken up, since the world download was public at this time. The world is used as is.)",
+    "url": "https://true-vanilla.fandom.com/wiki/Gite"
+  },
+  {
+    "id": 383,
+    "content": "Spawn Nomads",
+    "start": "2025-01-18",
+    "end": "2025-10-05",
+    "group": "gr",
+    "className": "nomads",
+    "title": "January 18th, 2025 - October 5th, 2025 (TVE Shutdown III)<br>",
+    "url": "https://true-vanilla.fandom.com/wiki/Spawn_Nomads"
+  },
+    {
+    "id": 384,
+    "content": "Gulag Gang",
+    "start": "2025-01-18",
+    "end": "2025-10-05",
+    "group": "gr",
+    "className": "gulag",
+    "title": "January 18th, 2025 - October 5th, 2025 (TVE Shutdown III)",
+    "url": "https://true-vanilla.fandom.com/wiki/Gulag_Gang"
+  },
+  {
+    "id": 387,
+    "content": "Depressing Songs",
+    "start": "2025-01-19",
+    "group": "ud",
+    "className": "ob",
+    "title": "January 19th, 2025<br>AkaMrRei writes depressing songs and leaves them on the TVE spawn.",
+    "type": "point",
+  },
+  {
+    "id": 388,
+    "content": "Remaining Moonbases Griefed",
+    "start": "2025-01-20",
+    "group": "ud",
+    "className": "gulag grief",
+    "title": "January 20th, 2025<br>Since the world download is public, the coords to the final moonbases, especially Delta Moonbase, are leaked.<br>After a two-day scramble by various players, it is looted and destroyed, being the final Moonbase one to be found.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Quest_for_the_remaining_stashes(2025)"
+  },
+  {
+    "id": 389,
+    "content": "End Portal War II",
+    "start": "2025-01-20",
+    "end": "2025-02-14",
+    "group": "ud",
+    "className": "norm",
+    "title": "January 20th, 2025 - February 2025<br>Lidee is back, and he sets out to destroy all end portals on TVE once again.<br>He appears to lose interest somewhere in February.",
+    "url": "https://true-vanilla.fandom.com/wiki/Destruction_of_%22all%22_end_portals_on_TVE_(2025)"
+  },
+  {
+    "id": 390,
+    "content": "Decreasing Activity",
+    "start": "2025-02-01",
+    "group": "ud",
+    "title": "February 1st, 2025<br>The momentum of the first 2 weeks slows down, as Lidee's destruction of end portals, or the lack of spawn bases/player gatherings doesn't help retain players.<br>Gulag and Nomads lose activity, and everyone once again retreats into their own bases.",
+    "type": "point",
+  },
+  {
+    "id": 396,
+    "content": "TVE Birthday Party IV",
+    "start": "2025-03-06",
+    "group": "ud",
+    "className": "bd",
+    "title": "March 6th, 2025<br>A small TVE Birthday Party is held by Efic.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/TVE_Birthday_Meetup_(2025)"
+  }, 
+  {
+    "id": 401,
+    "content": "Tukolh Grief VII",
+    "start": "2025-05-26",
+    "group": "ud",
+    "className": "nomads grief",
+    "title": "May 26th, 2025<br>A minor grief of some above ground buildings is discovered on this day by Efic, repairing them on the same day.<br>On the next day, he restores it to its April 2023 period (due to the world being from January of that year).",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Tukolh_(spawn_base)#New_times_(January_2025-September_2025)"
+  },
+  {
+    "id": 406,
+    "content": "Spawn Base Restoration",
+    "start": "2025-07-31",
+    "group": "ud",
+    "className": "nomads",
+    "title": "July 31st, 2025 - August 8th, 2025<br>Aermyne comes back online, and starts the rebuilding of the spawn base, with help from Efic.<br>Namely, the PvP colosseum, the main base entrance among some others are rebuilt.",
+    "type": "point",
+    "url": "https://true-vanilla.fandom.com/wiki/Spawn_base_(Spawn_Nomads)"
+  },
+  {
+    "id": 409,
+    "content": "Server Hiccup 1",
+    "start": "2025-08-08",
+    "group": "ud",
+    "title": "August 8th, 2025<br>TVE suffers its first big shutdown of this era, lasting some hours.",
+    "type": "point",
+  },
+  {
+    "id": 411,
+    "content": "Server Hiccup 2",
+    "start": "2025-09-10",
+    "group": "ud",
+    "title": "September 10th, 2025 - September 15th, 2025<br>TVE suffers its second big shutdown during gite's tenure as owner.",
+    "type": "point",
+  },
+  {
+    "id": 413,
+    "content": "Lidee talking to himself",
+    "start": "2025-07-01",
+    "end": "2026-02-09",
+    "group": "ud",
+    "className": "norm",
+    "title": "July 2025 - February 2026<br>Spiraling into insanity, Lidee and his friends slowly take over the TVE Discord, until their bans in February.",
+  },
+  {
+    "id": 414,
+    "content": "TVE Shutdown III",
+    "start": "2025-10-05",
+    "group": "ud",
+    "className": "norm grief",
+    "title": "October 5th, 2025<br>With no explanation, the server is shutdown.<br>The few remaining players assume it to be temporary, only for radio silence to ensue.<br>Ironically, the Discord server is dead for a long time as well.<br>gite only addresses the shutdown on January 1st, 2026, when his alternate Discord is leaked by a returnee, who came back a year too late, expecting the server to be online.<br>At this time, gite says he is not willing to pay 30$/mo for the server.<br>",
+    "type": "point",
+  },
+
+  {id: "Xb",content: "", start: "2025-10-05", end: new Date(), type: "background", className: "dead"},
+
+  {
+    "id": 415,
+    "content": "Lidee banned from the Discord",
+    "start": "2026-02-09",
+    "group": "ud",
+    "title": "February 9th, 2026<br>Posts cp, endangering the entire Discord server.",
+    "type": "point",
+  },
+
+  {
+    "id": 416,
+    "content": "TVE Wiki Restarts",
+    "start": "2026-04-12",
+    "group": "ud",
+    "title": "Starting on April 12th, the wiki starts to be edited by exxxx and Efic, with the vast majority of edits being made by Efic from August onwards.<br>He is also responsible for the current TVE timeline article content from 2021 onwards that this visual timeline uses.<br>This new visual timeline was created by exxxx in September 2026.",
+    "type": "point",
+  }, 
+
+
+]);
+  
+
+    const options = {
+      editable: false,
+      selectable: false, 
+      align: 'left',     
+      template: function (item) {
+        if (item.url) {
+          return `<a href="${item.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();">${item.content}</a>`;
+        } // for clickable urls
+        return item.content;
+      },
+      margin: { item: {horizontal: 1, vertical: 5} }
+    };
+
+    const timeline = new vis.Timeline(container, items, groups, options);
+  </script>
+</body>
+</html>
