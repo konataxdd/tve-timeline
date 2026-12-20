@@ -1537,7 +1537,33 @@
 
 ]);
   
+window.addEventListener('keydown', (e) => {
+      const { start, end } = timeline.getWindow();
+      const startMs = start.getTime();
+      const endMs = end.getTime();
+      const span = endMs - startMs;
 
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const shift = span * 0.1;
+        timeline.setWindow(startMs - shift, endMs - shift, { animation: false });
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const shift = span * 0.1;
+        timeline.setWindow(startMs + shift, endMs + shift, { animation: false });
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        const center = (startMs + endMs) / 2;
+        const nextSpan = span * 0.8;
+        timeline.setWindow(center - nextSpan / 2, center + nextSpan / 2, { animation: false });
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        const center = (startMs + endMs) / 2;
+        const nextSpan = span * 1.25;
+        timeline.setWindow(center - nextSpan / 2, center + nextSpan / 2, { animation: false });
+      }
+    });
+    
     const options = {
       editable: false,
       selectable: false, 
